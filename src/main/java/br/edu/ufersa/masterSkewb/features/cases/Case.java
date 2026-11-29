@@ -18,14 +18,16 @@ class Case {
     private StateId stateId;
     @NotNull
     private Long methodId;
+    private String category;
 
     public Case() {}
 
-    public Case(Long id, Name name, StateId stateId, long methodId) {
+    public Case(Long id, Name name, StateId stateId, long methodId, String category) {
         this.id = id;
         this.name = name;
         this.stateId = stateId;
         this.methodId = methodId;
+        this.category = category;
     }
 
 
@@ -44,5 +46,9 @@ class Case {
 
     public Long getMethodId() {
         return methodId;
+    }
+
+    public String getCategory() {
+        return category;
     }
 }

@@ -24,8 +24,10 @@ public class CaseController {
     }
 
     @GetMapping
-    public ResponseEntity<List<CaseResponse>> list(@PathVariable long methodId) {
-        return ResponseEntity.ok(caseApplicationService.getCasesByMethodId(methodId));
+    public ResponseEntity<List<CaseResponse>> list(
+            @PathVariable long methodId,
+            @RequestParam(required = false) String category) {
+        return ResponseEntity.ok(caseApplicationService.getCasesByMethodId(methodId, category));
     }
 
 

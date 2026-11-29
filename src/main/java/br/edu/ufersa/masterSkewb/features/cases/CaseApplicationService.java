@@ -23,11 +23,14 @@ class CaseApplicationService {
         this.methodService = methodService;
     }
 
-    public List<CaseResponse> getCasesByMethodId(long methodId) {
+    public List<CaseResponse> getCasesByMethodId(long methodId, String category) {
         MethodResponse methodResponse = methodService.getMethodById(methodId);
 
         List<CaseResponse> responses = new ArrayList<>();
-        for (Case aCase : caseRepository.findByMethodId(methodId)) {
+        List<Case> cases = category == null
+                ? caseRepository.findByMethodId(methodId)
+                : caseRepository.findByMethodIdAndCategory(methodId, category);
+        for (Case aCase : cases) {
             responses.add(toResponse(aCase, methodResponse));
         }
         return responses;
@@ -51,7 +54,8 @@ class CaseApplicationService {
             throw new InvalidOperationException("Caso já existente para o método");
         }
 
-        Case aCase = caseRepository.save(new Case(null, caseCreate.name(), caseCreate.stateId(), methodId));
+        Case aCase = caseRepository.save(new Case(
+                null, caseCreate.name(), caseCreate.stateId(), methodId, caseCreate.category()));
 
 
 
@@ -68,7 +72,8 @@ class CaseApplicationService {
             throw new InvalidOperationException("Caso já existente para o método");
         }
 
-        Case aCase = caseRepository.save(new Case(caseId, caseUpdate.name(), caseUpdate.stateId(), caseUpdate.methodId()));
+        Case aCase = caseRepository.save(new Case(
+                caseId, caseUpdate.name(), caseUpdate.stateId(), caseUpdate.methodId(), caseUpdate.category()));
 
         return toResponse(aCase, methodResponse);
     }
@@ -89,7 +94,8 @@ class CaseApplicationService {
     }
 
     private CaseResponse toResponse(Case aCase, MethodResponse methodResponse) {
-        return new CaseResponse(aCase.getId(), aCase.getName(), aCase.getStateId(), methodResponse);
+        return new CaseResponse(
+                aCase.getId(), aCase.getName(), aCase.getStateId(), aCase.getCategory(), methodResponse);
     }
 
 }

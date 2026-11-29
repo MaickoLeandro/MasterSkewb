@@ -5,5 +5,5 @@ import br.edu.ufersa.masterSkewb.features.valueObjects.Name;
 import br.edu.ufersa.masterSkewb.features.valueObjects.StateId;
 import jakarta.validation.constraints.Positive;
 
-public record CaseResponse(long id, Name name, StateId stateId, MethodResponse methodResponse) {
+public record CaseResponse(long id, Name name, StateId stateId, String category, MethodResponse methodResponse) {
 }
