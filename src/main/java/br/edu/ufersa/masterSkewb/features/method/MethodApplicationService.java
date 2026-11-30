@@ -1,6 +1,5 @@
 package br.edu.ufersa.masterSkewb.features.method;
 
-import br.edu.ufersa.masterSkewb.features.cases.CaseService;
 import br.edu.ufersa.masterSkewb.features.method.dtos.MethodCreate;
 import br.edu.ufersa.masterSkewb.features.method.dtos.MethodResponse;
 import br.edu.ufersa.masterSkewb.features.method.dtos.MethodUpdate;
@@ -16,11 +15,9 @@ import java.util.List;
 @Service
 class MethodApplicationService {
     private final MethodRepository methodRepository;
-    private final CaseService caseService;
 
-    public MethodApplicationService(MethodRepository methodRepository, CaseService caseService) {
+    public MethodApplicationService(MethodRepository methodRepository) {
         this.methodRepository = methodRepository;
-        this.caseService = caseService;
     }
 
     public MethodResponse getMethodById(long methodId) {
@@ -71,7 +68,6 @@ class MethodApplicationService {
                 () -> new ResourceNotFoundException("Método não encontrado")
         );
         methodRepository.delete(method);
-        caseService.deleteAllByMethodId(methodId);
         new MethodResponse(method.getId(), method.getName().name());
     }
 }

@@ -17,11 +17,6 @@ class CaseServiceImpl implements CaseService {
     }
 
     @Override
-    public void deleteAllByMethodId(long methodId){
-        caseRepository.deleteAllByMethodId(methodId);
-    }
-
-    @Override
     public CaseResponse getCase(long caseId, long methodId) {
         Case aCase = caseRepository.findByIdAndMethodId(caseId, methodId).orElseThrow(
                 () -> new ResourceNotFoundException("Caso não encontrado")
