@@ -1,0 +1,2 @@
+ALTER TABLE cases
+    ADD COLUMN category VARCHAR(255);

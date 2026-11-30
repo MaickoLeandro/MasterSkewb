@@ -6,5 +6,5 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-public record CaseCreate(@Valid @NotNull Name name, @Valid @NotNull StateId stateId) {
+public record CaseCreate(@Valid @NotNull Name name, @Valid @NotNull StateId stateId, String category) {
 }

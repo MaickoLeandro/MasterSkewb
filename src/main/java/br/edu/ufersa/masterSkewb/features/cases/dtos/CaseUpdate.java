@@ -6,5 +6,9 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-public record CaseUpdate(@Valid @NotNull Name name, @Valid StateId stateId, @Positive long methodId) {
+public record CaseUpdate(
+        @Valid @NotNull Name name,
+        @Valid StateId stateId,
+        @Positive long methodId,
+        String category) {
 }

@@ -23,6 +23,7 @@ class CaseServiceImpl implements CaseService {
         );
         MethodResponse methodResponse = methodService.getMethodById(methodId);
 
-        return new CaseResponse(aCase.getId(), aCase.getName(), aCase.getStateId(), methodResponse);
+        return new CaseResponse(
+                aCase.getId(), aCase.getName(), aCase.getStateId(), aCase.getCategory(), methodResponse);
     }
 }
