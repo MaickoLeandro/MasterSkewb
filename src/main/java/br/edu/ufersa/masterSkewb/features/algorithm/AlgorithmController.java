@@ -1,5 +1,6 @@
 package br.edu.ufersa.masterSkewb.features.algorithm;
 
+import br.edu.ufersa.masterSkewb.features.algorithm.dtos.AlgorithmResponseWithName;
 import br.edu.ufersa.masterSkewb.features.auth.User;
 import br.edu.ufersa.masterSkewb.features.algorithm.dtos.AlgorithmCreate;
 import br.edu.ufersa.masterSkewb.features.algorithm.dtos.AlgorithmResponse;
@@ -26,14 +27,14 @@ public class AlgorithmController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AlgorithmResponse>> list(
+    public ResponseEntity<List<AlgorithmResponseWithName>> list(
             @PathVariable long methodId,
             @PathVariable long caseId) {
         return ResponseEntity.ok(algorithmApplicationService.getAlgorithms(methodId, caseId));
     }
 
     @GetMapping("/{algorithmId}")
-    public ResponseEntity<AlgorithmResponse> findById(
+    public ResponseEntity<AlgorithmResponseWithName> findById(
             @PathVariable long methodId,
             @PathVariable long caseId,
             @PathVariable long algorithmId) {

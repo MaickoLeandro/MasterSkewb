@@ -2,8 +2,11 @@ package br.edu.ufersa.masterSkewb.features.algorithm;
 
 import br.edu.ufersa.masterSkewb.features.algorithm.dtos.AlgorithmCreate;
 import br.edu.ufersa.masterSkewb.features.algorithm.dtos.AlgorithmResponse;
+import br.edu.ufersa.masterSkewb.features.algorithm.dtos.AlgorithmResponseWithName;
 import br.edu.ufersa.masterSkewb.features.algorithm.dtos.AlgorithmUpdate;
 import br.edu.ufersa.masterSkewb.features.algorithm.exceptions.NotSolvedException;
+import br.edu.ufersa.masterSkewb.features.auth.dtos.UserResponse;
+import br.edu.ufersa.masterSkewb.features.auth.UserDetailServiceExtend;
 import br.edu.ufersa.masterSkewb.features.cases.CaseService;
 import br.edu.ufersa.masterSkewb.features.cases.dtos.CaseResponse;
 import br.edu.ufersa.masterSkewb.features.shared.exception.ResourceNotFoundException;
@@ -13,30 +16,39 @@ import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 class AlgorithmApplicationService {
     private final AlgorithmRepository algorithmRepository;
     private final CaseService caseService;
     private final AlgorithmDomainService algorithmDomainService;
+    private final UserDetailServiceExtend userDetailsService;
 
-    AlgorithmApplicationService(AlgorithmRepository algorithmRepository, CaseService caseService, AlgorithmDomainService algorithmDomainService) {
+    AlgorithmApplicationService(AlgorithmRepository algorithmRepository, CaseService caseService, AlgorithmDomainService algorithmDomainService, UserDetailServiceExtend userDetailsService, UserDetailServiceExtend     userDetailsService1) {
         this.algorithmRepository = algorithmRepository;
         this.caseService = caseService;
         this.algorithmDomainService = algorithmDomainService;
+        this.userDetailsService = userDetailsService1;
     }
 
-    public List<AlgorithmResponse> getAlgorithms(long methodId, long caseId) {
+    public List<AlgorithmResponseWithName> getAlgorithms(long methodId, long caseId) {
         caseService.getCase(caseId, methodId);
-        return algorithmRepository.findByCaseId(caseId).stream().map(this::toResponse).toList();
+        List<Algorithm> algorithms = algorithmRepository.findByCaseId(caseId);
+        Map<Long, UserResponse> usersById = userDetailsService.loadUsersByIds(
+                algorithms.stream().map(Algorithm::getUserId).distinct().toList()
+        );
+        return algorithms.stream()
+                .map(algorithm -> toResponseWithName(algorithm, usersById.get(algorithm.getUserId())))
+                .toList();
     }
 
-    public AlgorithmResponse getAlgorithmById(long methodId, long caseId, long algorithmId) {
+    public AlgorithmResponseWithName getAlgorithmById(long methodId, long caseId, long algorithmId) {
         caseService.getCase(caseId, methodId);
         Algorithm algorithm = algorithmRepository.findByIdAndCaseId(algorithmId, caseId).orElseThrow(
                 () -> new ResourceNotFoundException("Algoritmo não encontrado")
         );
-        return toResponse(algorithm);
+        return toResponseWithName(algorithm, userDetailsService.loadUserById(algorithm.getUserId()));
     }
 
     @Transactional
@@ -95,5 +107,10 @@ class AlgorithmApplicationService {
     private AlgorithmResponse toResponse(Algorithm algorithm) {
         return new AlgorithmResponse(algorithm.getId(), algorithm.getUserId(), algorithm.getCaseId(), algorithm.getMoves());
     }
-}
 
+    private AlgorithmResponseWithName toResponseWithName(Algorithm algorithm, UserResponse user) {
+        return new AlgorithmResponseWithName(algorithm.getId(), user.name().name(), algorithm.getCaseId(), algorithm.getMoves());
+    }
+
+
+}
